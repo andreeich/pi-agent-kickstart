@@ -1,0 +1,42 @@
+{
+  "providers": {
+    "deepseek": {
+      "baseUrl": "https://api.deepseek.com",
+      "api": "openai-completions",
+      "apiKey": "$DEEPSEEK_API_KEY",
+      "authHeader": true,
+      "models": [
+        {
+          "id": "deepseek-chat"
+        },
+        {
+          "id": "deepseek-reasoner",
+          "reasoning": true
+        }
+      ]
+    },
+    "nvidia": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiKey": "$NVIDIA_API_KEY",
+      "authHeader": true,
+      "api": "openai-completions",
+      "compat": {
+        "requiresThinkingAsText": true
+      },
+      "models": [
+        {
+          "id": "minimaxai/minimax-m2.7",
+          "name": "MiniMax M2.7",
+          "input": ["text"],
+          "contextWindow": 204800
+        },
+        {
+          "id": "z-ai/glm-5.1",
+          "name": "GLM 5.1",
+          "input": ["text"],
+          "contextWindow": 131072
+        }
+      ]
+    }
+  }
+}

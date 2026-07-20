@@ -1,0 +1,124 @@
+{
+  "defaultMode": "allow",
+  "permissions": {
+    "tools": {
+      "read": {
+        "paths": {
+          "deny": [
+            ".env*",
+            "**/.env*",
+            "*.envrc",
+            "**/*.envrc",
+            "*.dev.vars",
+            "**/*.dev.vars",
+            "*.pem",
+            "**/*.pem",
+            "*.key",
+            "**/*.key",
+            ".aws/**",
+            "**/.aws/**",
+            ".ssh/**",
+            "**/.ssh/**",
+            "secrets/**",
+            "**/secrets/**"
+          ]
+        },
+        "default": "allow"
+      },
+      "write": {
+        "paths": {
+          "deny": [
+            ".env*",
+            "**/.env*",
+            "*.envrc",
+            "**/*.envrc",
+            "*.dev.vars",
+            "**/*.dev.vars",
+            "*.pem",
+            "**/*.pem",
+            "*.key",
+            "**/*.key",
+            ".aws/**",
+            "**/.aws/**",
+            ".ssh/**",
+            "**/.ssh/**",
+            "secrets/**",
+            "**/secrets/**"
+          ]
+        },
+        "default": "allow"
+      },
+      "edit": {
+        "paths": {
+          "deny": [
+            ".env*",
+            "**/.env*",
+            "*.envrc",
+            "**/*.envrc",
+            "*.dev.vars",
+            "**/*.dev.vars",
+            "*.pem",
+            "**/*.pem",
+            "*.key",
+            "**/*.key",
+            ".aws/**",
+            "**/.aws/**",
+            ".ssh/**",
+            "**/.ssh/**",
+            "secrets/**",
+            "**/secrets/**"
+          ]
+        },
+        "default": "allow"
+      },
+      "bash": {
+        "deny": [
+          "printenv",
+          "printenv *",
+          "env",
+          "env *",
+          "export *",
+          "*gh auth*",
+          "*cat *.env*",
+          "*head *.env*",
+          "*tail *.env*",
+          "*less *.env*",
+          "*more *.env*",
+          "*cat *.pem*",
+          "*head *.pem*",
+          "*tail *.pem*",
+          "*less *.pem*",
+          "*more *.pem*",
+          "*cat *.key*",
+          "*head *.key*",
+          "*tail *.key*",
+          "*less *.key*",
+          "*more *.key*",
+          "*cat *.aws/*",
+          "*cat *.ssh/*"
+        ],
+        "ask": [
+          "*--no-verify*",
+          "*rm -rf*",
+          "*git push*",
+          "*git merge*",
+          "*git rebase*",
+          "*git reset --hard*",
+          "*git checkout* -- *",
+          "*git stash*",
+          "*git branch -d*",
+          "*git branch -D*",
+          "*jj git push*",
+          "*gh pr create*",
+          "*gh pr merge*",
+          "*gh pr close*",
+          "*gh issue create*",
+          "*gh issue close*",
+          "*glab mr create*",
+          "*glab mr merge*"
+        ],
+        "default": "allow"
+      }
+    }
+  }
+}

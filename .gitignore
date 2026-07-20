@@ -1,0 +1,25 @@
+# Credentials and local configuration
+auth.json
+mcp-oauth/
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Pi runtime data
+.pi/
+mcp-cache.json
+sessions/
+workflows/
+
+# Dependencies and build output
+node_modules/
+npm/node_modules/
+npm/package-lock.json
+coverage/
+dist/
+
+# OS and editor files
+.DS_Store
+*.swp
+*.swo
