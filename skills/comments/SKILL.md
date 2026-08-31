@@ -1,22 +1,15 @@
 ---
 name: comments
-description: Read, act on, and resolve per-line comments authored by the user in comments.nvim. Triggers when a repo contains .comments/comments.json or when the user references "comments.nvim", "in-line review comments", "resolve my comments".
+description: Resolve local comments.nvim notes. Triggers on "read comments", "comments.nvim", "local comments", or "resolve local comments". Never handles GitHub PR feedback or remote review threads.
 ---
 
-# comments.nvim — agent skill
+# Local comments
 
-comments.nvim lets the user pin notes to specific lines of source files. Notes
-are written to `.comments/comments.json` at the working directory root. They
-are intended as durable, machine-readable context: the user expects you to
-read them, act on the instruction, and remove the entry once resolved.
+comments.nvim stores user notes in `<cwd>/.comments/comments.json`. These notes are local context, not GitHub review feedback.
 
-## File layout
+A pending note is a task, not a report. Never end the turn with only a pending-comment list. After reading the file, the next action must inspect and change the target, answer the question in the session, or call `question_tool` when a decision is required.
 
-```
-<cwd>/.comments/comments.json
-```
-
-Schema (`version` is currently `1`):
+## Schema
 
 ```json
 {
@@ -26,51 +19,36 @@ Schema (`version` is currently `1`):
       "id": "uuid-v4",
       "relpath": "src/foo.ts",
       "line": 42,
-      "line_text": "  const x = doThing()",
-      "text": "Why is this cast needed?",
+      "line_text": "  const value = read()",
+      "text": "Explain or change this",
       "created_at": "2026-05-19T12:00:00Z"
     }
   ]
 }
 ```
 
-Fields:
+Preserve `version`, field names, IDs, array order, and unknown future fields. Never invent line numbers.
 
-- `id` — opaque identifier. **Never modify.** Use it as the key when removing.
-- `relpath` — path relative to the JSON file's parent directory (the cwd).
-- `line` — 1-indexed line number when the comment was last persisted by nvim.
-- `line_text` — literal contents of `line` at write time. Use this to find
-  the current location (line numbers drift when files are edited).
-- `text` — the user's note. This is the instruction you must satisfy.
-- `created_at` — ISO 8601 UTC.
+## Fetch
 
-## Resolving a comment
+1. Read `.comments/comments.json` at cwd root. Process all entries unless the user names a subset.
+2. Present one concise list of pending notes with file, line, and comment text, then begin work immediately in the same turn. The list is progress output, not completion; never send a standalone `Pending comment:` response or wait for confirmation or a second resolution command.
 
-The workflow is fixed:
+## Triage
 
-1. **Locate the anchor.** Read the file at `relpath`. Try matching `line_text`
-   first (full-line exact match). If found, use that line number. If not
-   found, fall back to `line`. If neither matches anything plausible, ask the
-   user before guessing.
-2. **Act on `text`.** Treat it as a normal instruction from the user
-   (refactor, fix, answer a question via code change, etc.).
-3. **Remove the entry.** Once the instruction is satisfied, delete the
-   comment from `comments`. Identify it by `id`. Write the updated JSON
-   back to `.comments/comments.json`. Preserve `version` and the order of
-   remaining entries.
+For each note, read `relpath`, match `line_text` exactly before falling back to the persisted `line`, and inspect enough surrounding code and tests to understand the request. If neither identifies a plausible anchor, ask one Question tool question before guessing.
 
-If a comment is asking a question rather than requesting a change, answer it
-in your reply and still remove the entry — the user's expectation is that
-resolved comments disappear from the file.
+Classify each anchored note as actionable or a question:
 
-## Rules
+- **Actionable:** make the smallest local change, then verify it.
+- **Question:** answer from repository evidence in the assistant session. Do not write the answer into source code, comments, docstrings, documentation, tests, commit messages, or `.comments/comments.json`. If the answer requires a user decision, ask one Question tool question with numbered options, then continue.
 
-- **Do not edit other entries.** Touch only the entry you're resolving.
-- **Do not invent line numbers** if `line_text` doesn't match. Report
-  ambiguity to the user.
-- **Preserve the JSON shape.** Keep `version`, keep the top-level
-  `comments` array, keep field names. Round-trip safely.
-- **One comment per pass when possible.** Resolve, save, move on. Batched
-  edits to multiple comments are fine if they're in different files or
-  obviously independent — but commit a single coherent change per comment.
-- **Don't add new fields** unless the user asks. Stick to the schema.
+## Fix
+
+1. After a note is addressed, remove only that entry by `id`. Never remove an unaddressed note. Preserve the JSON schema, array order, and unknown fields.
+2. Run the smallest relevant verification and review the complete diff after all notes are addressed.
+3. Use the `commit` skill to commit agent-owned local changes. Do not create an empty commit or stage unrelated dirty changes.
+
+## Report
+
+Report every note as `comment → change or answer`, with question answers written in the session only. Include changed files, verification, commit hash/message, and unresolved notes. Do not post or resolve anything remotely.

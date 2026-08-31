@@ -1,5 +1,5 @@
 /**
- * ask_user - Lets the model ask a single multiple-choice question.
+ * question_tool - Lets the model ask a single multiple-choice question.
  *
  * - 2 to 5 model-provided options, plus an always-present "Write my own answer" option
  * - Popup UI: configured selection keys or number keys to pick
@@ -11,11 +11,11 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
 import { Type, type Static } from "typebox";
 import {
-  ASK_USER_PARAMETER_DESCRIPTIONS,
-  ASK_USER_PROMPT_GUIDELINES,
-  ASK_USER_PROMPT_SNIPPET,
-  ASK_USER_TOOL_DESCRIPTION,
-  buildAskUserResultMessage,
+  QUESTION_TOOL_PARAMETER_DESCRIPTIONS,
+  QUESTION_TOOL_PROMPT_GUIDELINES,
+  QUESTION_TOOL_PROMPT_SNIPPET,
+  QUESTION_TOOL_DESCRIPTION,
+  buildQuestionToolResultMessage,
 } from "./prompt.ts";
 import {
   type QuestionDialogOption,
@@ -27,29 +27,29 @@ const MAX_OPTIONS = 5;
 
 const OptionSchema = Type.Object({
   label: Type.String({
-    description: ASK_USER_PARAMETER_DESCRIPTIONS.optionLabel,
+    description: QUESTION_TOOL_PARAMETER_DESCRIPTIONS.optionLabel,
   }),
   description: Type.Optional(
     Type.String({
-      description: ASK_USER_PARAMETER_DESCRIPTIONS.optionDescription,
+      description: QUESTION_TOOL_PARAMETER_DESCRIPTIONS.optionDescription,
     }),
   ),
 });
 
-const AskUserParams = Type.Object({
+const QuestionToolParams = Type.Object({
   question: Type.String({
-    description: ASK_USER_PARAMETER_DESCRIPTIONS.question,
+    description: QUESTION_TOOL_PARAMETER_DESCRIPTIONS.question,
   }),
   options: Type.Array(OptionSchema, {
     minItems: MIN_OPTIONS,
     maxItems: MAX_OPTIONS,
-    description: ASK_USER_PARAMETER_DESCRIPTIONS.options,
+    description: QUESTION_TOOL_PARAMETER_DESCRIPTIONS.options,
   }),
 });
 
-export type AskUserInput = Static<typeof AskUserParams>;
+export type QuestionToolInput = Static<typeof QuestionToolParams>;
 
-interface AskUserDetails {
+interface QuestionToolDetails {
   question: string;
   options: string[];
   answer: string | null;
@@ -57,14 +57,14 @@ interface AskUserDetails {
   cancelled: boolean;
 }
 
-export default function askUser(pi: ExtensionAPI) {
+export default function questionTool(pi: ExtensionAPI) {
   pi.registerTool({
-    name: "ask_user",
-    label: "Ask User",
-    description: ASK_USER_TOOL_DESCRIPTION,
-    promptSnippet: ASK_USER_PROMPT_SNIPPET,
-    promptGuidelines: ASK_USER_PROMPT_GUIDELINES,
-    parameters: AskUserParams,
+    name: "question_tool",
+    label: "Question tool",
+    description: QUESTION_TOOL_DESCRIPTION,
+    promptSnippet: QUESTION_TOOL_PROMPT_SNIPPET,
+    promptGuidelines: QUESTION_TOOL_PROMPT_GUIDELINES,
+    parameters: QuestionToolParams,
 
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const reply = (
@@ -79,7 +79,7 @@ export default function askUser(pi: ExtensionAPI) {
           answer,
           wasCustom,
           cancelled: answer === null,
-        } satisfies AskUserDetails,
+        } satisfies QuestionToolDetails,
       });
 
       if (
@@ -87,16 +87,16 @@ export default function askUser(pi: ExtensionAPI) {
         params.options.length > MAX_OPTIONS
       ) {
         throw new Error(
-          `ask_user requires between ${MIN_OPTIONS} and ${MAX_OPTIONS} options (got ${params.options.length}). Retry with a valid number of options.`,
+          `question_tool requires between ${MIN_OPTIONS} and ${MAX_OPTIONS} options (got ${params.options.length}). Retry with a valid number of options.`,
         );
       }
 
       if (ctx.mode !== "tui") {
-        return reply(buildAskUserResultMessage({ kind: "no-ui" }));
+        return reply(buildQuestionToolResultMessage({ kind: "no-ui" }));
       }
 
       if (signal?.aborted) {
-        return reply(buildAskUserResultMessage({ kind: "cancelled" }));
+        return reply(buildQuestionToolResultMessage({ kind: "cancelled" }));
       }
 
       const showQuestion = (uiSignal: AbortSignal) =>
@@ -112,18 +112,18 @@ export default function askUser(pi: ExtensionAPI) {
         result = await showQuestion(signal ?? new AbortController().signal);
       } catch (error) {
         if (signal?.aborted) {
-          return reply(buildAskUserResultMessage({ kind: "cancelled" }));
+          return reply(buildQuestionToolResultMessage({ kind: "cancelled" }));
         }
         throw error;
       }
 
       if (!result) {
-        return reply(buildAskUserResultMessage({ kind: "dismissed" }));
+        return reply(buildQuestionToolResultMessage({ kind: "dismissed" }));
       }
 
       if (result.wasCustom) {
         return reply(
-          buildAskUserResultMessage({
+          buildQuestionToolResultMessage({
             kind: "custom",
             answer: result.answer,
           }),
@@ -133,7 +133,7 @@ export default function askUser(pi: ExtensionAPI) {
       }
 
       return reply(
-        buildAskUserResultMessage({
+        buildQuestionToolResultMessage({
           kind: "selected",
           answer: result.answer,
           index: result.index,
@@ -143,7 +143,7 @@ export default function askUser(pi: ExtensionAPI) {
     },
 
     renderCall(args, theme, _context) {
-      let text = theme.fg("toolTitle", theme.bold("ask_user "));
+      let text = theme.fg("toolTitle", theme.bold("Question tool "));
       text += theme.fg(
         "muted",
         typeof args.question === "string" ? args.question : "",
@@ -159,7 +159,7 @@ export default function askUser(pi: ExtensionAPI) {
     },
 
     renderResult(result, _options, theme, _context) {
-      const details = result.details as AskUserDetails | undefined;
+      const details = result.details as QuestionToolDetails | undefined;
       if (!details) {
         const first = result.content[0];
         return new Text(first?.type === "text" ? first.text : "", 0, 0);

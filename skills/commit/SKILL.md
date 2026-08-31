@@ -1,11 +1,9 @@
 ---
 name: commit
 description: >
-  Ultra-compressed commit message generator. Cuts noise from commit messages while preserving
-  intent and reasoning. Conventional Commits format. Subject ≤50 chars, body only when "why"
-  isn't obvious. Use when user says "write a commit", "commit message", "generate commit",
-  "commit", "/commit", or invokes /commit. Auto-triggers when staging changes, but
-  asks before committing unless user explicitly said "commit".
+  Local commit scope and message protocol. Conventional Commits format. Use when user says
+  "write a commit", "commit message", "generate commit", "commit", or invokes /commit.
+  Auto-triggers when staging agent-owned changes.
 ---
 
 Write commit messages terse and exact. Conventional Commits format. No fluff. Why over what.
@@ -52,7 +50,7 @@ Diff: new endpoint for user profile with body explaining the why
 Diff: breaking API change
 - ✅
   ```
-  feat(issue-123)!: rename /v1/orders to /v1/checkout
+  feat(fun-123)!: rename /v1/orders to /v1/checkout
 
   BREAKING CHANGE: clients on /v1/orders must migrate to /v1/checkout
   before 2026-06-01. Old route returns 410 after that date.
@@ -64,11 +62,16 @@ Always include body for: breaking changes, security fixes, data migrations, anyt
 
 ## Commit Behavior
 
-- If user explicitly says `commit`, generate message, show it, then run `git commit`.
-- If skill auto-triggers from staged changes or ambiguous commit intent, ask for confirmation first.
-- Never stage files unless user asked.
+- Local commits do not require an approval question after exact scope, verification, and message are shown.
+- Stage only agent-owned scope; never absorb pre-existing user changes.
+- Before every commit, show: staged file list, concise diff summary, verification results, and the exact proposed message.
+- Run `git commit` after verification and scope preparation without calling the Question tool.
+- After every commit, report the hash, summary, verification, and next steps, then stop for review.
+- Never stage files unless user asked or approved the exact commit scope.
 - Do not amend unless user asked.
 
 ## Boundaries
 
 When not committing, output the message as a code block ready to paste. "stop commit" or "normal mode": revert to verbose commit style.
+
+Remote actions are never implied by a commit: ask separately before `git push`, PR creation, PR comments/replies, or review-thread resolution.

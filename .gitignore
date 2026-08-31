@@ -14,8 +14,6 @@ workflows/
 
 # Dependencies and build output
 node_modules/
-npm/node_modules/
-npm/package-lock.json
 coverage/
 dist/
 

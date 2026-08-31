@@ -1,27 +1,28 @@
-# Pi Setup
+# Pi Agent Kickstart
 
-A portable, repository-friendly [Pi](https://github.com/badlogic/pi-mono) configuration with extensions, skills, prompts, themes, and safe defaults.
+A minimal, portable [Pi](https://github.com/badlogic/pi-mono) configuration with generic interaction, safety, and workflow primitives.
 
 ## Included
 
-- `extensions/` — custom Pi extensions, including web tools and permission gating
-- `skills/` — reusable workflows and coding guidance
-- `prompts/` — reusable command prompts
-- `themes/` — custom TUI themes
-- `settings.json`, `models.json`, `keybindings.json` — Pi configuration
-- `permissions.json` — configurable tool and path permissions
+- `extensions/` — structured questions, Codex usage, secret redaction, and permission gating
+- `skills/` — reusable, language-neutral workflows
+- `prompts/` — a generic implementation workflow
+- `settings.json`, `models.json`, `mcp.json` — minimal Pi configuration with a Codex default
+- `openai-server-compaction.json`, `state/codex-fast-mode.json` — focused Codex workflow settings
+- `pi-web-access` — web search and fetch tools
+- `permissions.json` — generic tool, path, and shell permissions
 
-Credentials, OAuth tokens, sessions, caches, logs, and local overrides are intentionally excluded.
+The Codex default and focused workflow settings are intentional. Provider credentials, alternate models, MCP integrations, themes, editor bindings, local overrides, and unrelated runtime/session state are excluded. Add them in your local Pi configuration.
 
 ## Use
 
-Copy or link the configuration files into your Pi config directory, then install dependencies:
+Copy or link the configuration files into the relevant Pi config directory, then install development dependencies:
 
 ```sh
 npm install
 ```
 
-Set provider credentials through environment variables or Pi's local `auth.json`; never commit them. Adjust `models.json`, `mcp.json`, and `permissions.json` for your environment.
+Configure credentials, alternate models, MCP servers, and local permissions outside this repository. Never commit credentials or OAuth tokens.
 
 ## Development
 
